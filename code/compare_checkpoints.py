@@ -30,6 +30,44 @@ paths = {
     "SFT": r"..\checkpoints\sft_test\checkpoint-2.pt"
 }
 
+pretrain_checkpoint = torch.load(
+    paths["Pretrained"],
+    map_location="cpu",
+    weights_only=False
+)
+
+sft_checkpoint = torch.load(
+    paths["SFT"],
+    map_location="cpu",
+    weights_only=False
+)
+
+pretrain_weights = pretrain_checkpoint["model_state_dict"]
+sft_weights = sft_checkpoint["model_state_dict"]
+
+if pretrain_weights.keys() != sft_weights.keys():
+    raise ValueError("The model weight keys do not match.")
+
+changed = 0
+diff = 0.0
+
+for key in pretrain_weights:
+    if pretrain_weights[key].shape != sft_weights[key].shape:
+        raise ValueError(f"Weight shape mismatch: {key}")
+
+    if not torch.equal(pretrain_weights[key], sft_weights[key]):
+        changed += 1
+
+    diff += (
+        pretrain_weights[key] - sft_weights[key]
+    ).abs().sum().item()
+
+print("\n" + "=" * 40)
+print("Weight Comparison")
+print("=" * 40)
+print(f"Changed tensors: {changed}/{len(pretrain_weights)}")
+print(f"Absolute difference sum: {diff:.6f}")
+
 for name, path in paths.items():
     checkpoint = torch.load(
         path,
@@ -63,10 +101,7 @@ for name, path in paths.items():
     print(name)
     print("=" * 40)
 
-    print(
-        "Top token IDs:",
-        indices.tolist()
-    )
+    print("Top token IDs:", indices.tolist())
 
     print(
         "Top tokens:",
@@ -82,3 +117,4 @@ for name, path in paths.items():
         "Generated:",
         repr(tokenizer.decode(generated[0].tolist()))
     )
+
