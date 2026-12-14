@@ -117,4 +117,3 @@ for name, path in paths.items():
         "Generated:",
         repr(tokenizer.decode(generated[0].tolist()))
     )
-
