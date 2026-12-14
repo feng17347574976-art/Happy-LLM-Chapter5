@@ -1,1 +1,9 @@
 #Happy-LLM-Chapter5
+操作系统：Windows
+Python：3.11
+开发工具：PyCharm
+PyTorch：2.4.0
+Transformers：4.44.0
+Tokenizers：0.19.1
+NumPy：1.26.4
+训练设备：CPU
